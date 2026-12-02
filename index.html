@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fetan Coin — TikTok Login</title>
+  <title>Fetan Coin — TikTok Connect</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     body {
@@ -27,20 +27,25 @@
       color: #ffd13b;
       font-size: 20px;
     }
-    p {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #d4dae8;
-    }
-    .warn {
-      background: #132219;
-      border: 1px solid #244a34;
-      color: #c8f0d8;
-      padding: 12px;
-      border-radius: 10px;
+    .meta {
       font-size: 13px;
+      color: #b7c0d4;
+      margin-bottom: 14px;
+    }
+    .steps {
+      background: #131720;
+      border: 1px solid #282f40;
+      border-radius: 10px;
+      padding: 14px;
       text-align: left;
-      margin: 14px 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #e4e9f5;
+      margin-bottom: 16px;
+    }
+    .example {
+      color: #9fb0cc;
+      font-size: 13px;
     }
     .btn-login {
       display: block;
@@ -53,7 +58,6 @@
       text-decoration: none;
       font-weight: bold;
       font-size: 15px;
-      margin-top: 10px;
     }
     .btn-done {
       width: 100%;
@@ -67,26 +71,35 @@
       margin-top: 12px;
       cursor: pointer;
     }
+    .status-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #8be2a8;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>⚡ Fetan Coin — TikTok Login</h2>
-    <p id="order_info">ኮይንዎን ለመላክ በTikTok ድረ-ገጽ ላይ ሎጊን ያድርጉ።</p>
+    <h2>⚡ Fetan Coin — TikTok Connect</h2>
+    <div id="order_info" class="meta">ኮይንዎን ለማገናኘት ከታች ያሉትን ደረጃዎች ይከተሉ።</div>
 
-    <div class="warn">
-      ✅ <b>ምንም ስጋት የለውም፦</b> ኮይኑን ወደ አካውንትዎ ለመላክ ብቻ <b>ግዴታ</b> ነው።<br/>
-      • ፓስወርድዎን በቦቱ አንጠይቅም።<br/>
-      • ኮይኑ እንደገባ ወዲያውኑ <b>Log out</b> እናደርጋለን!
+    <div class="steps">
+      <b>ስቴፕ 1፦</b> ከታች ያለውን <b>🌐 ወደ TikTok Login ገጽ ግባ</b> ይጫኑ።<br/>
+      <b>ስቴፕ 2፦</b> በከፈቱት <b>ኢሜይል</b> ወይም <b>ስልክ</b> ሎጊን ያድርጉ <span class="example">(ምሳሌ: 09... ወይም name@gmail.com)</span>።<br/>
+      <b>ስቴፕ 3፦</b> ሎጊን ሲጨርሱ ወደዚህ ተመልሰው <b>✅ ሎጊን ጨርሻለሁ</b> ይጫኑ።<br/>
+      <b>ስቴፕ 4፦</b> በቅጽበት ኮይኑ ወደ ባላንስዎ ይገባል።
     </div>
 
     <a class="btn-login" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer">
       🌐 ወደ TikTok Login ገጽ ግባ
     </a>
 
-    <button class="btn-done" onclick="confirmLogin()">
-      ✅ ሎጊን ጨርሻለሁ (Connect)
+    <button id="done_btn" class="btn-done" onclick="confirmLogin()">
+      ✅ ሎጊን ጨርሻለሁ
     </button>
+
+    <div id="status_note" class="status-note"></div>
   </div>
 
   <script>
@@ -98,6 +111,7 @@
     const orderId = params.get("order_id") || "";
     const ttUser = params.get("user") || "";
     const coins = params.get("coins") || "";
+    const uid = params.get("uid") || "";
 
     if (orderId || ttUser) {
       document.getElementById("order_info").innerHTML =
@@ -105,14 +119,39 @@
         (coins ? ` | ኮይን: <b>${coins}</b>` : "");
     }
 
-    function confirmLogin() {
-      tg.sendData(JSON.stringify({
+    async function confirmLogin() {
+      const btn = document.getElementById("done_btn");
+      const note = document.getElementById("status_note");
+      btn.disabled = true;
+      note.textContent = "በመላክ ላይ...";
+
+      const payload = {
         type: "tiktok_login_done",
         order_id: orderId,
         tiktok_username: ttUser,
-        coins: coins
-      }));
-      tg.close();
+        coins: coins,
+        user_id: uid
+      };
+
+      try {
+        tg.sendData(JSON.stringify(payload));
+      } catch (e) {}
+
+      const botUsername = params.get("bot") || "";
+      if (botUsername) {
+        const cleanBot = botUsername.replace(/^@/, "");
+        const param = `done_${orderId || "0"}_${(ttUser || "user").replace(/[^A-Za-z0-9_.]/g, "").slice(0, 20)}`;
+        note.textContent = "✅ ተልኳል! ወደ ቦቱ በመመለስ ላይ...";
+        setTimeout(() => {
+          tg.openTelegramLink(`https://t.me/${cleanBot}?start=${param}`);
+          tg.close();
+        }, 350);
+      } else {
+        note.textContent = "✅ ተጠናቋል!";
+        setTimeout(() => {
+          tg.close();
+        }, 350);
+      }
     }
   </script>
 </body>
