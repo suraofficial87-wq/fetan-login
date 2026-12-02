@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fetan Coin — TikTok Login</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #0f1116;
+      color: #f3f5f9;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    .box {
+      max-width: 420px;
+      margin: 20px auto;
+      background: #191d27;
+      border: 1px solid #2b3140;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      color: #ffd13b;
+      font-size: 20px;
+    }
+    p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #d4dae8;
+    }
+    .warn {
+      background: #132219;
+      border: 1px solid #244a34;
+      color: #c8f0d8;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      text-align: left;
+      margin: 14px 0;
+    }
+    .btn-login {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      border-radius: 10px;
+      background: #fe2c55;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 15px;
+      margin-top: 10px;
+    }
+    .btn-done {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #ffd13b;
+      color: #111;
+      font-weight: bold;
+      font-size: 15px;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>⚡ Fetan Coin — TikTok Login</h2>
+    <p id="order_info">ኮይንዎን ለመላክ በTikTok ድረ-ገጽ ላይ ሎጊን ያድርጉ።</p>
+
+    <div class="warn">
+      ✅ <b>ምንም ስጋት የለውም፦</b> ኮይኑን ወደ አካውንትዎ ለመላክ ብቻ <b>ግዴታ</b> ነው።<br/>
+      • ፓስወርድዎን በቦቱ አንጠይቅም።<br/>
+      • ኮይኑ እንደገባ ወዲያውኑ <b>Log out</b> እናደርጋለን!
+    </div>
+
+    <a class="btn-login" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer">
+      🌐 ወደ TikTok Login ገጽ ግባ
+    </a>
+
+    <button class="btn-done" onclick="confirmLogin()">
+      ✅ ሎጊን ጨርሻለሁ (Connect)
+    </button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get("order_id") || "";
+    const ttUser = params.get("user") || "";
+    const coins = params.get("coins") || "";
+
+    if (orderId || ttUser) {
+      document.getElementById("order_info").innerHTML =
+        `ትዕዛዝ: <b>#${orderId || "-"}</b> | TikTok: <b>@${ttUser || "-"}</b>` +
+        (coins ? ` | ኮይን: <b>${coins}</b>` : "");
+    }
+
+    function confirmLogin() {
+      tg.sendData(JSON.stringify({
+        type: "tiktok_login_done",
+        order_id: orderId,
+        tiktok_username: ttUser,
+        coins: coins
+      }));
+      tg.close();
+    }
+  </script>
+</body>
+</html>
