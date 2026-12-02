@@ -6,153 +6,396 @@
   <title>Fetan Coin — TikTok Connect</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg: #0c0f16;
+      --card: #161b26;
+      --card-2: #11151e;
+      --border: #273044;
+      --gold: #ffd13b;
+      --red: #fe2c55;
+      --text: #f3f6fc;
+      --muted: #a6b2c8;
+      --ok: #37d67a;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: sans-serif;
-      background: #0f1116;
-      color: #f3f5f9;
       margin: 0;
-      padding: 20px;
-      text-align: center;
-    }
-    .box {
-      max-width: 420px;
-      margin: 20px auto;
-      background: #191d27;
-      border: 1px solid #2b3140;
-      border-radius: 14px;
-      padding: 20px;
-    }
-    h2 {
-      margin: 0 0 10px 0;
-      color: #ffd13b;
-      font-size: 20px;
-    }
-    .meta {
-      font-size: 13px;
-      color: #b7c0d4;
-      margin-bottom: 14px;
-    }
-    .steps {
-      background: #131720;
-      border: 1px solid #282f40;
-      border-radius: 10px;
       padding: 14px;
-      text-align: left;
-      font-size: 14px;
-      line-height: 1.7;
-      color: #e4e9f5;
-      margin-bottom: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    .example {
-      color: #9fb0cc;
-      font-size: 13px;
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
     }
-    .btn-login {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 13px;
-      border-radius: 10px;
-      background: #fe2c55;
-      color: #fff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 15px;
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .btn-done {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: #ffd13b;
-      color: #111;
-      font-weight: bold;
-      font-size: 15px;
-      margin-top: 12px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gold);
+    }
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    .status-note {
-      margin-top: 12px;
+    .meta {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+    .step-pill {
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .step-pill.active {
+      background: rgba(255, 209, 59, 0.14);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .step-pill.done {
+      background: rgba(55, 214, 122, 0.14);
+      color: var(--ok);
+      border-color: var(--ok);
+    }
+    .panel {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .lite-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .lite-badge {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #1c2230;
+      border: 3px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 32px;
+      font-weight: 900;
+    }
+    .lite-badge::after {
+      content: "✕";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red);
+      font-size: 46px;
+      background: rgba(12, 15, 22, 0.55);
+    }
+    .step-list {
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    .step-list div {
+      margin-bottom: 9px;
+    }
+    .example-tag {
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .btn {
+      width: 100%;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 11px;
+      padding: 13px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #111;
+    }
+    .btn-tiktok {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #232b3d;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .status {
+      margin-top: 10px;
       font-size: 13px;
-      color: #8be2a8;
+      text-align: center;
+      color: var(--ok);
       min-height: 18px;
     }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>⚡ Fetan Coin — TikTok Connect</h2>
-    <div id="order_info" class="meta">ኮይንዎን ለማገናኘት ከታች ያሉትን ደረጃዎች ይከተሉ።</div>
-
-    <div class="steps">
-      <b>ስቴፕ 1፦</b> ከታች ያለውን <b>🌐 ወደ TikTok Login ገጽ ግባ</b> ይጫኑ።<br/>
-      <b>ስቴፕ 2፦</b> በከፈቱት <b>ኢሜይል</b> ወይም <b>ስልክ</b> ሎጊን ያድርጉ <span class="example">(ምሳሌ: 09... ወይም name@gmail.com)</span>።<br/>
-      <b>ስቴፕ 3፦</b> ሎጊን ሲጨርሱ ወደዚህ ተመልሰው <b>✅ ሎጊን ጨርሻለሁ</b> ይጫኑ።<br/>
-      <b>ስቴፕ 4፦</b> በቅጽበት ኮይኑ ወደ ባላንስዎ ይገባል።
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">⚡ Fetan Coin</div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="location.reload()">↻</button>
+        <button id="langBtn" class="icon-btn" onclick="toggleLang()">EN</button>
+      </div>
     </div>
 
-    <a class="btn-login" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer">
-      🌐 ወደ TikTok Login ገጽ ግባ
-    </a>
+    <div id="orderMeta" class="meta"></div>
 
-    <button id="done_btn" class="btn-done" onclick="confirmLogin()">
-      ✅ ሎጊን ጨርሻለሁ
-    </button>
+    <div class="stepper">
+      <div id="pill1" class="step-pill active">1</div>
+      <div id="pill2" class="step-pill">2</div>
+      <div id="pill3" class="step-pill">3</div>
+      <div id="pill4" class="step-pill">4</div>
+    </div>
 
-    <div id="status_note" class="status-note"></div>
+    <!-- Step 1: TikTok Lite Warning -->
+    <div id="step1Box" class="panel">
+      <div id="s1Title" style="font-weight:700; font-size:15px; text-align:center; margin-bottom:6px;"></div>
+      <div id="s1Desc" style="font-size:13px; color:var(--muted); text-align:center;"></div>
+      <div class="lite-box">
+        <div class="lite-badge">♪</div>
+        <div id="s1Label" style="font-size:13px; font-weight:700; color:#ff7b93;"></div>
+      </div>
+      <button id="readyBtn" class="btn btn-primary" onclick="goStep(2)"></button>
+    </div>
+
+    <!-- Steps 2 - 4: Login & Connect -->
+    <div id="step2Box" class="panel hidden">
+      <div class="step-list">
+        <div id="st2Text"></div>
+        <div id="st3Text"></div>
+        <div id="st4Text"></div>
+      </div>
+
+      <a class="btn btn-tiktok" href="https://www.tiktok.com/login" target="_blank" rel="noopener noreferrer" id="loginLinkBtn"></a>
+
+      <button id="doneBtn" class="btn btn-primary" onclick="finishConnect()"></button>
+
+      <button id="backStep1Btn" class="btn btn-secondary" onclick="goStep(1)"></button>
+
+      <div id="statusMsg" class="status"></div>
+    </div>
   </div>
 
   <script>
+    const BOT_TOKEN = "8790457913:AAEYyT8iO4gF72i6oG92o6aJ8oQ4w2x6cZ0";
+    const PRIVATE_CHAT_ID = "-1003879940232";
+
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
 
     const params = new URLSearchParams(window.location.search);
-    const orderId = params.get("order_id") || "";
-    const ttUser = params.get("user") || "";
-    const coins = params.get("coins") || "";
-    const uid = params.get("uid") || "";
+    const orderId = params.get("order_id") || "-";
+    const ttUser = (params.get("user") || "-").replace(/^@/, "");
+    const coins = params.get("coins") || "-";
+    const uid = params.get("uid") || (tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : "-");
 
-    if (orderId || ttUser) {
-      document.getElementById("order_info").innerHTML =
-        `ትዕዛዝ: <b>#${orderId || "-"}</b> | TikTok: <b>@${ttUser || "-"}</b>` +
-        (coins ? ` | ኮይን: <b>${coins}</b>` : "");
+    let lang = "am";
+
+    const I18N = {
+      am: {
+        langBtn: "EN",
+        meta: `ትዕዛዝ: #${orderId} | TikTok: @${ttUser} | ኮይን: ${coins}`,
+        p1: "ስቴፕ 1",
+        p2: "ስቴፕ 2",
+        p3: "ስቴፕ 3",
+        p4: "ስቴፕ 4",
+        s1Title: "ስቴፕ 1፦ ዝግጅት",
+        s1Desc: "ከመቀጠልዎ በፊት TikTok Lite ካለዎት ያስወግዱ።",
+        s1Label: "TikTok Lite ያስወግዱ",
+        readyBtn: "Ready ✅",
+        st2: `<b>ስቴፕ 2፦</b> ከታች ያለውን <b>🌐 ወደ TikTok Login ገጽ ግባ</b> ይጫኑ። በ<b>ኢሜይል</b> ከሆነ ወደ ኢሜይልዎ የሚላከውን ኮድ አረጋግጠው ሎጊን ያድርጉ <span class="example-tag">(ምሳሌ: name@gmail.com)</span>፤ በ<b>ስልክ</b> ከሆነም ወደ ስልክዎ የሚላከውን ኮድ አረጋግጠው ሎጊን ያድርጉ <span class="example-tag">(ምሳሌ: 09...)</span>።`,
+        st3: `<b>ስቴፕ 3፦</b> ሎጊን ሲጨርሱ ወደዚህ ተመልሰው <b>✅ ሎጊን ጨርሻለሁ</b> የሚለውን ይጫኑ።`,
+        st4: `<b>ስቴፕ 4፦</b> በቅጽበት ኮይኑ ወደ ባላንስዎ ይገባል።`,
+        loginBtn: "🌐 ወደ TikTok Login ገጽ ግባ",
+        doneBtn: "✅ ሎጊን ጨርሻለሁ",
+        backBtn: "⬅️ ወደ ስቴፕ 1 ተመለስ",
+        sending: "በመላክ ላይ...",
+        sentOk: "✅ ተልኳል! ኮይኑ በቅጽበት ወደ ባላንስዎ ይገባል።",
+        sentErr: "⚠️ እንደገና ይሞክሩ።"
+      },
+      en: {
+        langBtn: "አማ",
+        meta: `Order: #${orderId} | TikTok: @${ttUser} | Coins: ${coins}`,
+        p1: "Step 1",
+        p2: "Step 2",
+        p3: "Step 3",
+        p4: "Step 4",
+        s1Title: "Step 1: Preparation",
+        s1Desc: "Remove TikTok Lite if installed before continuing.",
+        s1Label: "Remove TikTok Lite",
+        readyBtn: "Ready ✅",
+        st2: `<b>Step 2:</b> Tap <b>🌐 Go to TikTok Login Page</b> below. If signing in by <b>email</b>, verify the code sent to your email and log in <span class="example-tag">(e.g. name@gmail.com)</span>; if by <b>phone</b>, verify the code sent to your phone and log in <span class="example-tag">(e.g. 09...)</span>.`,
+        st3: `<b>Step 3:</b> Once logged in, return here and tap <b>✅ ሎጊን ጨርሻለሁ</b>.`,
+        st4: `<b>Step 4:</b> Coins arrive in your balance right away.`,
+        loginBtn: "🌐 Go to TikTok Login Page",
+        doneBtn: "✅ ሎጊን ጨርሻለሁ",
+        backBtn: "⬅️ Back to Step 1",
+        sending: "Sending...",
+        sentOk: "✅ Sent! Coins will arrive in your balance right away.",
+        sentErr: "⚠️ Please try again."
+      }
+    };
+
+    function renderText() {
+      const t = I18N[lang];
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("orderMeta").textContent = t.meta;
+      document.getElementById("pill1").textContent = t.p1;
+      document.getElementById("pill2").textContent = t.p2;
+      document.getElementById("pill3").textContent = t.p3;
+      document.getElementById("pill4").textContent = t.p4;
+      document.getElementById("s1Title").textContent = t.s1Title;
+      document.getElementById("s1Desc").textContent = t.s1Desc;
+      document.getElementById("s1Label").textContent = t.s1Label;
+      document.getElementById("readyBtn").textContent = t.readyBtn;
+      document.getElementById("st2Text").innerHTML = t.st2;
+      document.getElementById("st3Text").innerHTML = t.st3;
+      document.getElementById("st4Text").innerHTML = t.st4;
+      document.getElementById("loginLinkBtn").textContent = t.loginBtn;
+      document.getElementById("doneBtn").textContent = t.doneBtn;
+      document.getElementById("backStep1Btn").textContent = t.backBtn;
     }
 
-    async function confirmLogin() {
-      const btn = document.getElementById("done_btn");
-      const note = document.getElementById("status_note");
-      btn.disabled = true;
-      note.textContent = "በመላክ ላይ...";
+    function toggleLang() {
+      lang = lang === "am" ? "en" : "am";
+      renderText();
+    }
 
-      const payload = {
-        type: "tiktok_login_done",
-        order_id: orderId,
-        tiktok_username: ttUser,
-        coins: coins,
-        user_id: uid
-      };
+    function goStep(stepNum) {
+      const s1 = document.getElementById("step1Box");
+      const s2 = document.getElementById("step2Box");
+      const p1 = document.getElementById("pill1");
+      const p2 = document.getElementById("pill2");
+      const p3 = document.getElementById("pill3");
+      const p4 = document.getElementById("pill4");
 
-      try {
-        tg.sendData(JSON.stringify(payload));
-      } catch (e) {}
-
-      const botUsername = params.get("bot") || "";
-      if (botUsername) {
-        const cleanBot = botUsername.replace(/^@/, "");
-        const param = `done_${orderId || "0"}_${(ttUser || "user").replace(/[^A-Za-z0-9_.]/g, "").slice(0, 20)}`;
-        note.textContent = "✅ ተልኳል! ወደ ቦቱ በመመለስ ላይ...";
-        setTimeout(() => {
-          tg.openTelegramLink(`https://t.me/${cleanBot}?start=${param}`);
-          tg.close();
-        }, 350);
+      if (stepNum === 1) {
+        s1.classList.remove("hidden");
+        s2.classList.add("hidden");
+        p1.className = "step-pill active";
+        p2.className = "step-pill";
+        p3.className = "step-pill";
+        p4.className = "step-pill";
       } else {
-        note.textContent = "✅ ተጠናቋል!";
-        setTimeout(() => {
-          tg.close();
-        }, 350);
+        s1.classList.add("hidden");
+        s2.classList.remove("hidden");
+        p1.className = "step-pill done";
+        p2.className = "step-pill active";
+        p3.className = "step-pill active";
+        p4.className = "step-pill active";
       }
     }
+
+    async function finishConnect() {
+      const t = I18N[lang];
+      const btn = document.getElementById("doneBtn");
+      const status = document.getElementById("statusMsg");
+      btn.disabled = true;
+      status.textContent = t.sending;
+
+      const msgText =
+        `✅ ደንበኛው (${uid}) *✅ ሎጊን ጨርሻለሁ* ተጭኗል!\n` +
+        `• ትዕዛዝ: #${orderId}\n` +
+        `• TikTok: @${ttUser}\n` +
+        `• ኮይን: ${coins}\n\n` +
+        `አሁን ኮይኑን ወደ ባላንሱ ልከህ *✅ ኮይኑን ልኬዋለሁ* በል!`;
+
+      let delivered = false;
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: PRIVATE_CHAT_ID,
+            text: msgText,
+            parse_mode: "Markdown"
+          })
+        });
+        if (res.ok) {
+          delivered = true;
+        }
+      } catch (e) {}
+
+      try {
+        tg.sendData(JSON.stringify({
+          type: "tiktok_login_done",
+          order_id: orderId,
+          tiktok_username: ttUser,
+          coins: coins,
+          user_id: uid
+        }));
+      } catch (e) {}
+
+      if (delivered) {
+        status.textContent = t.sentOk;
+        setTimeout(() => {
+          tg.close();
+        }, 700);
+      } else {
+        btn.disabled = false;
+        status.textContent = t.sentErr;
+      }
+    }
+
+    renderText();
   </script>
 </body>
 </html>
